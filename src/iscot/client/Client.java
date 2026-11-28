@@ -3,7 +3,6 @@ package iscot.client;
 import iscot.enums.Areas;
 import iscot.enums.Type;
 import iscot.events.RegistrationEvent;
-
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -16,7 +15,7 @@ import java.util.Arrays;
  * <p>Trata da validação dos argumentos, da ligação e do registo,
  * para que cada cliente se concentre apenas na sua GUI.</p>
  */
-public class IscotClient {
+public class Client {
 
     private final Areas area;
     private final Type type;
@@ -25,7 +24,7 @@ public class IscotClient {
     private ObjectOutputStream out;
     private String deviceId;
 
-    public IscotClient(Areas area, Type type) {
+    public Client(Areas area, Type type) {
         this.area = area;
         this.type = type;
     }
@@ -35,9 +34,9 @@ public class IscotClient {
      *
      * @return o cliente já registado, ou {@code null} se algo falhar
      */
-    public static IscotClient fromArgs(String[] args, Type type) {
+    public static Client fromArgs(String[] args, Type type) {
         if (args.length != 3) {
-            System.err.println("Invalid arguments! Uso: IP PORTO Area");
+            System.err.println("Invalid arguments! Use: IP PORTO Area");
             return null;
         }
 
@@ -57,7 +56,7 @@ public class IscotClient {
             return null;
         }
 
-        IscotClient cliente = new IscotClient(area, type);
+        Client cliente = new Client(area, type);
         try {
             cliente.connect(args[0], port);
         } catch (IOException | ClassNotFoundException e) {

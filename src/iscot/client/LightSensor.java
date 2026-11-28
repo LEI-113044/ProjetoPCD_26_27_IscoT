@@ -4,7 +4,6 @@ import iscot.client.gui.SensorWindow;
 import iscot.enums.Areas;
 import iscot.enums.Type;
 import iscot.events.LightSensorEvent;
-
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
@@ -14,7 +13,7 @@ public class LightSensor {
      * @param args IP, porto, área
      */
     public static void main(String[] args) {
-        IscotClient cliente = IscotClient.fromArgs(args, Type.SENSOR);
+        Client cliente = Client.fromArgs(args, Type.SENSOR);
         if (cliente == null) return;
         Areas area = cliente.getArea();
 

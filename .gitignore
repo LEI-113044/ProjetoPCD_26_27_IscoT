@@ -32,3 +32,9 @@ out/
 # IDE - Eclipse / Metadata
 .metadata/
 bin/
+
+extracted_pdf.txt
+
+.vscode
+.project
+projetoPCD2026_27.pdf

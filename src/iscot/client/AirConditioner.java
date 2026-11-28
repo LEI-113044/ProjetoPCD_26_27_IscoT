@@ -13,7 +13,7 @@ public class AirConditioner {
      * @param args IP, porto, área
      */
     public static void main(String[] args) throws InterruptedException {
-        IscotClient cliente = IscotClient.fromArgs(args, Type.ACTUATOR);
+        Client cliente = Client.fromArgs(args, Type.ACTUATOR);
         if (cliente == null) return;
         Areas area = cliente.getArea();
 
