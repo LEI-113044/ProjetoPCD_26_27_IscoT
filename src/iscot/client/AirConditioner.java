@@ -6,6 +6,8 @@ import iscot.enums.AirConditioningMode;
 import iscot.enums.Areas;
 import iscot.enums.Type;
 import iscot.events.AreaTemperatureOrderEvent;
+import iscot.events.Event;
+import java.io.IOException;
 
 public class AirConditioner {
 
@@ -22,15 +24,16 @@ public class AirConditioner {
         janela.registar("Ar condicionado iniciado (" + cliente.getDeviceId() + ")");
 
         // TODO fase 5: receber e tratar os eventos do servidor
-        Thread.sleep(5000);
-        aplicarEvento(janela, ac, new AreaTemperatureOrderEvent(area, AirConditioningMode.Frio));
-
-        Thread.sleep(5000);
-        aplicarEvento(janela, ac, new AreaTemperatureOrderEvent(area, AirConditioningMode.Aquecimento));
-
-        // desligar não é uma ordem do decisor (o evento não aceita Desligado): é feito localmente
-        Thread.sleep(5000);
-        desligar(janela, ac);
+        try {
+            while (true) {
+                Event evento = cliente.receiveEvent();
+                if (evento instanceof AreaTemperatureOrderEvent tempOrder) {
+                    aplicarEvento(janela, ac, tempOrder);
+                }
+            }
+        } catch (IOException | ClassNotFoundException e) {
+            System.err.println("Ar condicionado desconectado: " + e.getMessage());
+        }
     }
 
     private static void aplicarEvento(ActuatorWindow janela, ACIcon ac, AreaTemperatureOrderEvent evento) {

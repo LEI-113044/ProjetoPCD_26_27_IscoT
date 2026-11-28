@@ -5,6 +5,8 @@ import iscot.client.gui.LightIcon;
 import iscot.enums.Areas;
 import iscot.enums.Type;
 import iscot.events.AreaLightingOrderEvent;
+import iscot.events.Event;
+import java.io.IOException;
 
 public class Light {
 
@@ -21,11 +23,16 @@ public class Light {
         janela.registar("Luz iniciada (" + cliente.getDeviceId() + ")");
 
         // TODO fase 5: receber e tratar os eventos do servidor
-        Thread.sleep(5000);
-        aplicarEvento(janela, luz, new AreaLightingOrderEvent(area, true));
-
-        Thread.sleep(5000);
-        aplicarEvento(janela, luz, new AreaLightingOrderEvent(area, false));
+        try {
+            while (true) {
+                Event evento = cliente.receiveEvent();
+                if (evento instanceof AreaLightingOrderEvent lightingEvent) {
+                    aplicarEvento(janela, luz, lightingEvent);
+                }
+            }
+        } catch (IOException | ClassNotFoundException e) {
+            System.err.println("Desconectado do servidor: " + e.getMessage());
+        }
     }
 
     private static void aplicarEvento(ActuatorWindow janela, LightIcon luz, AreaLightingOrderEvent evento) {

@@ -5,6 +5,8 @@ import iscot.client.gui.IrrigationIcon;
 import iscot.enums.Areas;
 import iscot.enums.Type;
 import iscot.events.AreaIrrigationOrderEvent;
+import iscot.events.Event;
+import java.io.IOException;
 
 public class Irrigation {
 
@@ -27,11 +29,16 @@ public class Irrigation {
         janela.registar("Rega iniciada (" + cliente.getDeviceId() + ")");
 
         // TODO fase 5: receber e tratar os eventos do servidor
-        Thread.sleep(5000);
-        aplicarEvento(janela, rega, new AreaIrrigationOrderEvent(true));
-
-        Thread.sleep(5000);
-        aplicarEvento(janela, rega, new AreaIrrigationOrderEvent(false));
+        try {
+            while (true) {
+                Event evento = cliente.receiveEvent();
+                if (evento instanceof AreaIrrigationOrderEvent irrigationEvent) {
+                    aplicarEvento(janela, rega, irrigationEvent);
+                }
+            }
+        } catch (IOException | ClassNotFoundException e) {
+            System.err.println("Desconectado do servidor: " + e.getMessage());
+        }
     }
 
     private static void aplicarEvento(ActuatorWindow janela, IrrigationIcon rega, AreaIrrigationOrderEvent evento) {

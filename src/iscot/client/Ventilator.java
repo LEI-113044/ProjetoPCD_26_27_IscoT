@@ -5,6 +5,8 @@ import iscot.client.gui.VentilatorIcon;
 import iscot.enums.Areas;
 import iscot.enums.Type;
 import iscot.events.AreaVentilationOrderEvent;
+import iscot.events.Event;
+import java.io.IOException;
 
 public class Ventilator {
 
@@ -20,12 +22,18 @@ public class Ventilator {
         ActuatorWindow janela = new ActuatorWindow("Ventilador", area, ventilador);
         janela.registar("Ventilador iniciado (" + cliente.getDeviceId() + ")");
 
-        // TODO fase 5: receber e tratar os eventos do servidor
-        Thread.sleep(5000);
-        aplicarEvento(janela, ventilador, new AreaVentilationOrderEvent(area, true));
-
-        Thread.sleep(5000);
-        aplicarEvento(janela, ventilador, new AreaVentilationOrderEvent(area, false));
+        // TODO fase 5: receber e tratar os eventos do servidor~
+        try {
+            while (true) {
+                Event evento = cliente.receiveEvent();
+                if (evento instanceof AreaVentilationOrderEvent ventilationEvent) {
+                    aplicarEvento(janela, ventilador, ventilationEvent);
+                }
+            }
+        } catch (IOException | ClassNotFoundException e) {
+            System.err.println("Desconectado do servidor: " + e.getMessage());
+        }
+        
     }
 
     private static void aplicarEvento(ActuatorWindow janela, VentilatorIcon ventilador, AreaVentilationOrderEvent evento) {

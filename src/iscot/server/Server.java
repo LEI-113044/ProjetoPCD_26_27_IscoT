@@ -36,7 +36,7 @@ public class Server {
     /**
      * Dedicated worker thread managing interactions with a single connected client.
      */
-    private class HandleClient extends Thread {
+    public class HandleClient extends Thread {
 
         private final Socket socket;
         private ObjectOutputStream out;
