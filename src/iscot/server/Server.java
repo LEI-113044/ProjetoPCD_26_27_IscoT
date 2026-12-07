@@ -2,13 +2,17 @@ package iscot.server;
 
 import iscot.enums.Areas;
 import iscot.enums.Type;
+import iscot.events.AreaLightingOrderEvent;
 import iscot.events.Event;
 import iscot.events.RegistrationEvent;
+import iscot.events.SensorEvent;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Central server for the IscoT message broker.
@@ -21,6 +25,7 @@ public class Server {
     public static final int PORTO = 8080;
 
     private int idCounter = 1;
+    private final List<HandleClient> clients = new ArrayList<>();
 
     /**
      * Generates a unique device identifier for a registering client.
@@ -31,6 +36,14 @@ public class Server {
      */
     private synchronized String generateDeviceId(Type type, Areas area) {
         return type + "-" + area + "-" + (idCounter++);
+    }
+
+    private synchronized void registerClient(HandleClient client) {
+        clients.add(client);
+    }
+
+    private synchronized void unregisterClient(HandleClient client) {
+        clients.remove(client);
     }
 
     /**
@@ -65,6 +78,11 @@ public class Server {
             in = new ObjectInputStream(socket.getInputStream());
         }
 
+        private synchronized void sendEvent(Event event) throws IOException {
+            out.writeObject(event);
+            out.flush();
+        }
+
         @Override
         public void run() {
             try {
@@ -91,13 +109,22 @@ public class Server {
                 out.writeObject(ack);
                 out.flush();
 
+                registerClient(this);
+
                 while (true) {
                     Event event = (Event) in.readObject();
                     System.out.println("Received from " + deviceId + ": " + event);
+                    if (event instanceof SensorEvent) {
+                        forwardToDecider(event);
+                    }
+                    if (event instanceof AreaLightingOrderEvent) {
+                        forwardToActuator(event);
+                    }
                 }
             } catch (IOException | ClassNotFoundException e) {
                 System.out.println("Client disconnected: " + (deviceId != null ? deviceId : socket.getRemoteSocketAddress()));
             } finally {
+                unregisterClient(this);
                 try {
                     socket.close();
                 } catch (IOException ignored) {}
@@ -116,6 +143,22 @@ public class Server {
             while (true) {
                 Socket socket = ss.accept();
                 new HandleClient(socket).start();
+            }
+        }
+    }
+
+    private synchronized void forwardToDecider(Event event) throws IOException {
+        for (HandleClient client : clients) {
+            if (client.clientType == Type.DECIDER && client.area == event.getArea()) {
+                client.sendEvent(event);
+            }
+        }
+    }
+
+    private synchronized void forwardToActuator(Event event) throws IOException {
+        for (HandleClient client : clients) {
+            if (client.clientType == Type.ACTUATOR && client.area == event.getArea()) {
+                client.sendEvent(event);
             }
         }
     }

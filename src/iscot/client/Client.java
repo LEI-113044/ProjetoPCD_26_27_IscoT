@@ -100,7 +100,7 @@ public class Client {
             try {
                 while (true) {
                     Event event = (Event) in.readObject();
-                    sendEvent(event);
+                    System.out.println("Received from server: " + event);
                 }
             } catch (IOException | ClassNotFoundException e) {
                 System.err.println("Error while listening for events: " + e.getMessage());
