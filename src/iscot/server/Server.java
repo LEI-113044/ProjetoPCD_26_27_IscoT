@@ -147,18 +147,26 @@ public class Server {
         }
     }
 
-    private synchronized void forwardToDecider(Event event) throws IOException {
+    private synchronized void forwardToDecider(Event event) {
         for (HandleClient client : clients) {
             if (client.clientType == Type.DECIDER && client.area == event.getArea()) {
-                client.sendEvent(event);
+                try {
+                    client.sendEvent(event);
+                } catch (IOException e) {
+                    System.err.println("Falha ao enviar para " + client.deviceId + ": " + e.getMessage());
+                }
             }
         }
     }
 
-    private synchronized void forwardToActuator(Event event) throws IOException {
+    private synchronized void forwardToActuator(Event event) {
         for (HandleClient client : clients) {
             if (client.clientType == Type.ACTUATOR && client.area == event.getArea()) {
-                client.sendEvent(event);
+                try {
+                    client.sendEvent(event);
+                } catch (IOException e) {
+                    System.err.println("Falha ao enviar para " + client.deviceId + ": " + e.getMessage());
+                }
             }
         }
     }
