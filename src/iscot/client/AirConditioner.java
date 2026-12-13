@@ -23,13 +23,15 @@ public class AirConditioner {
         ActuatorWindow janela = new ActuatorWindow("Ar condicionado", area, ac);
         janela.registar("Ar condicionado iniciado (" + cliente.getDeviceId() + ")");
 
-        // TODO fase 5: receber e tratar os eventos do servidor
+        // recebe as ordens do servidor, aplica-as e confirma o consumo
         try {
             while (true) {
                 Event evento = cliente.receiveEvent();
                 if (evento instanceof AreaTemperatureOrderEvent tempOrder) {
                     aplicarEvento(janela, ac, tempOrder);
                 }
+                // confirma o consumo
+                cliente.confirmar(evento);
             }
         } catch (IOException | ClassNotFoundException e) {
             System.err.println("Ar condicionado desconectado: " + e.getMessage());

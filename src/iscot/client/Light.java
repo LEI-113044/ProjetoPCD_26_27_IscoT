@@ -22,13 +22,15 @@ public class Light {
         ActuatorWindow janela = new ActuatorWindow("Luz", area, luz);
         janela.registar("Luz iniciada (" + cliente.getDeviceId() + ")");
 
-        // TODO fase 5: receber e tratar os eventos do servidor
+        // recebe as ordens do servidor, aplica-as e confirma o consumo
         try {
             while (true) {
                 Event evento = cliente.receiveEvent();
                 if (evento instanceof AreaLightingOrderEvent lightingEvent) {
                     aplicarEvento(janela, luz, lightingEvent);
                 }
+                // confirma o consumo
+                cliente.confirmar(evento);
             }
         } catch (IOException | ClassNotFoundException e) {
             System.err.println("Desconectado do servidor: " + e.getMessage());

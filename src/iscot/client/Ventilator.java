@@ -22,18 +22,20 @@ public class Ventilator {
         ActuatorWindow janela = new ActuatorWindow("Ventilador", area, ventilador);
         janela.registar("Ventilador iniciado (" + cliente.getDeviceId() + ")");
 
-        // TODO fase 5: receber e tratar os eventos do servidor~
+        // recebe as ordens do servidor, aplica-as e confirma o consumo
         try {
             while (true) {
                 Event evento = cliente.receiveEvent();
                 if (evento instanceof AreaVentilationOrderEvent ventilationEvent) {
                     aplicarEvento(janela, ventilador, ventilationEvent);
                 }
+                // confirma o consumo
+                cliente.confirmar(evento);
             }
         } catch (IOException | ClassNotFoundException e) {
             System.err.println("Desconectado do servidor: " + e.getMessage());
         }
-        
+
     }
 
     private static void aplicarEvento(ActuatorWindow janela, VentilatorIcon ventilador, AreaVentilationOrderEvent evento) {

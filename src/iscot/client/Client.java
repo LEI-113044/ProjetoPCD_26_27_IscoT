@@ -3,6 +3,7 @@ package iscot.client;
 import iscot.enums.Areas;
 import iscot.enums.Type;
 import iscot.events.Event;
+import iscot.events.ReceptionConfirmationMessage;
 import iscot.events.RegistrationEvent;
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -91,24 +92,15 @@ public class Client {
         out.flush();
     }
 
+    /** Confirma ao servidor que este cliente consumiu o evento */
+    public void confirmar(Event recebido) throws IOException {
+        sendEvent(new ReceptionConfirmationMessage(area, type, recebido, deviceId, "OK"));
+    }
+
     public Event receiveEvent() throws IOException, ClassNotFoundException {
         return (Event) in.readObject();
     }
 
-    public void startListening() {
-        Thread listener = new Thread(() -> {
-            try {
-                while (true) {
-                    Event event = (Event) in.readObject();
-                    System.out.println("Received from server: " + event);
-                }
-            } catch (IOException | ClassNotFoundException e) {
-                System.err.println("Error while listening for events: " + e.getMessage());
-            }
-        });
-        listener.setDaemon(true);
-        listener.start();
-    }
 
     public Areas getArea() {
         return area;
