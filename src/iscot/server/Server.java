@@ -2,8 +2,8 @@ package iscot.server;
 
 import iscot.enums.Areas;
 import iscot.enums.Type;
-import iscot.events.AreaLightingOrderEvent;
 import iscot.events.Event;
+import iscot.events.HighLevelOrderEvent;
 import iscot.events.RegistrationEvent;
 import iscot.events.SensorEvent;
 import java.io.IOException;
@@ -117,7 +117,7 @@ public class Server {
                     if (event instanceof SensorEvent) {
                         forwardToDecider(event);
                     }
-                    if (event instanceof AreaLightingOrderEvent) {
+                    if (event instanceof HighLevelOrderEvent) {
                         forwardToActuator(event);
                     }
                 }

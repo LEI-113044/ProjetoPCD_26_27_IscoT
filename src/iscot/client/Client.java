@@ -37,7 +37,7 @@ public class Client {
      */
     public static Client fromArgs(String[] args, Type type) {
         if (args.length != 3) {
-            System.err.println("Invalid arguments! Use: IP PORTO Area");
+            System.err.println("Argumentos Inválidos. Usa: IP PORTO Area");
             return null;
         }
 
@@ -86,7 +86,7 @@ public class Client {
         System.out.println("Registado como " + deviceId);
     }
 
-    public synchronized void sendEvent(Object event) throws IOException {
+    public synchronized void sendEvent(Event event) throws IOException {
         out.writeObject(event);
         out.flush();
     }
