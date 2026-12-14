@@ -16,11 +16,19 @@ public class TopicQueue {
         notifyAll();
     }
 
-    /** Consumidor: espera até haver um evento e tira o da cabeça da fila. */
-    public synchronized Event take() throws InterruptedException {
+    /** Espera até haver um evento e devolve a cabeça da fila sem a remover. */
+    public synchronized Event peek() throws InterruptedException {
         while (eventos.isEmpty()) {
             wait();
         }
-        return eventos.removeFirst();
+        return eventos.getFirst();
+    }
+
+    /** Consumidor: Remove da cabeça o evento esperado. Lança IllegalStateException se não for a cabeça. */
+    public synchronized void removeHead(Event expected) {
+        if (eventos.isEmpty() || eventos.getFirst() != expected) {
+            throw new IllegalStateException("O evento esperado já não está na cabeça da fila.");
+        }
+        eventos.removeFirst();
     }
 }

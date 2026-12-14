@@ -58,13 +58,14 @@ public class Server {
     }
 
     /**
-     * Ciclo de vida dos eventos de uma fila: tira o evento da cabeça, entrega-o a todos os
-     * subscritores e só avança quando todos confirmarem o consumo ou o tempo limite passar.
+     * Processa sequencialmente os eventos da fila: mantém cada evento na cabeça
+     * enquanto o entrega aos subscritores e espera pelas confirmações ou pelo timeout;
+     * depois remove-o e avança para o seguinte.
      */
     private void distribuir(TopicQueue fila, Type tipo, Areas area) {
         try {
             while (true) {
-                Event evento = fila.take();
+                Event evento = fila.peek();
                 List<HandleClient> destinos = subscritores(tipo, area);
 
                 ModifiedCountdownLatch latch = new ModifiedCountdownLatch(destinos.size());
@@ -77,7 +78,10 @@ public class Server {
                 for (HandleClient destino : destinos) {
                     destino.limparPendente(evento);
                 }
+
                 System.out.println("Evento concluído [" + area + "]: " + evento);
+
+                fila.removeHead(evento);
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
