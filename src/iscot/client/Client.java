@@ -2,6 +2,8 @@ package iscot.client;
 
 import iscot.enums.Areas;
 import iscot.enums.Type;
+import iscot.events.Event;
+import iscot.events.ReceptionConfirmationMessage;
 import iscot.events.RegistrationEvent;
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -36,7 +38,7 @@ public class Client {
      */
     public static Client fromArgs(String[] args, Type type) {
         if (args.length != 3) {
-            System.err.println("Invalid arguments! Use: IP PORTO Area");
+            System.err.println("Argumentos Inválidos. Usa: IP PORTO Area");
             return null;
         }
 
@@ -84,6 +86,21 @@ public class Client {
         deviceId = resposta.getDeviceId();
         System.out.println("Registado como " + deviceId);
     }
+
+    public synchronized void sendEvent(Event event) throws IOException {
+        out.writeObject(event);
+        out.flush();
+    }
+
+    /** Confirma ao servidor que este cliente consumiu o evento */
+    public void confirmar(Event recebido) throws IOException {
+        sendEvent(new ReceptionConfirmationMessage(area, type, recebido, deviceId, "OK"));
+    }
+
+    public Event receiveEvent() throws IOException, ClassNotFoundException {
+        return (Event) in.readObject();
+    }
+
 
     public Areas getArea() {
         return area;

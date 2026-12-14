@@ -4,6 +4,7 @@ import iscot.client.gui.SensorWindow;
 import iscot.enums.Areas;
 import iscot.enums.Type;
 import iscot.events.GroundMoistureSensorEvent;
+import java.io.IOException;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
@@ -23,6 +24,11 @@ public class GroundMoistureSensor {
             System.out.println("Evento: GroundMoistureSensorEvent [" + evento.getArea() + "] Valor: "
                     + evento.getGroundMoisture() + "% - " + timestamp);
             // TODO fase 5: enviar o evento ao servidor
+            try {
+                cliente.sendEvent(evento);
+            } catch (IOException e) {
+                System.err.println("Erro ao enviar evento: " + e.getMessage());
+            }
         });
     }
 }

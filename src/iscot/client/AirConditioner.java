@@ -6,6 +6,9 @@ import iscot.enums.AirConditioningMode;
 import iscot.enums.Areas;
 import iscot.enums.Type;
 import iscot.events.AreaTemperatureOrderEvent;
+import iscot.events.AreaVentilationOrderEvent;
+import iscot.events.Event;
+import java.io.IOException;
 
 public class AirConditioner {
 
@@ -21,16 +24,21 @@ public class AirConditioner {
         ActuatorWindow janela = new ActuatorWindow("Ar condicionado", area, ac);
         janela.registar("Ar condicionado iniciado (" + cliente.getDeviceId() + ")");
 
-        // TODO fase 5: receber e tratar os eventos do servidor
-        Thread.sleep(5000);
-        aplicarEvento(janela, ac, new AreaTemperatureOrderEvent(area, AirConditioningMode.Frio));
-
-        Thread.sleep(5000);
-        aplicarEvento(janela, ac, new AreaTemperatureOrderEvent(area, AirConditioningMode.Aquecimento));
-
-        // desligar não é uma ordem do decisor (o evento não aceita Desligado): é feito localmente
-        Thread.sleep(5000);
-        desligar(janela, ac);
+        // recebe as ordens do servidor, aplica-as e confirma o consumo
+        try {
+            while (true) {
+                Event evento = cliente.receiveEvent();
+                if (evento instanceof AreaTemperatureOrderEvent tempOrder) {
+                    aplicarEvento(janela, ac, tempOrder);
+                } else if (evento instanceof AreaVentilationOrderEvent ventOrder) {
+                    aplicarVentilacao(janela, ac, ventOrder);
+                }
+                // confirma o consumo
+                cliente.confirmar(evento);
+            }
+        } catch (IOException | ClassNotFoundException e) {
+            System.err.println("Ar condicionado desconectado: " + e.getMessage());
+        }
     }
 
     private static void aplicarEvento(ActuatorWindow janela, ACIcon ac, AreaTemperatureOrderEvent evento) {
@@ -38,8 +46,18 @@ public class AirConditioner {
         janela.registar("Ar condicionado em modo " + evento.getMode());
     }
 
-    private static void desligar(ActuatorWindow janela, ACIcon ac) {
-        ac.setModo(AirConditioningMode.Desligado);
-        janela.registar("Ar condicionado desligado");
+    /**
+     * O AC só entra (ou sai) do modo Ventilação se não estiver a aquecer ou a arrefecer
+     */
+    private static void aplicarVentilacao(ActuatorWindow janela, ACIcon ac, AreaVentilationOrderEvent evento) {
+        AirConditioningMode atual = ac.getModo();
+        if (evento.isTurnOn() && atual == AirConditioningMode.Desligado) {
+            ac.setModo(AirConditioningMode.Ventilação);
+            janela.registar("Ar condicionado em modo Ventilação");
+        } else if (!evento.isTurnOn() && atual == AirConditioningMode.Ventilação) {
+            ac.setModo(AirConditioningMode.Desligado);
+            janela.registar("Ar condicionado desligado");
+        }
+        // se estiver em Frio ou Aquecimento, a ordem de ventilação é ignorada
     }
 }
