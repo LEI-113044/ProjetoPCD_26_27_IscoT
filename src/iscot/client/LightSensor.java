@@ -23,7 +23,6 @@ public class LightSensor {
             String timestamp = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
             System.out.println("Evento: LightSensorEvent [" + evento.getArea() + "] Valor: "
                     + evento.getLight() + " lx - " + timestamp);
-            // TODO fase 5: enviar o evento ao servidor
             try {
                 cliente.sendEvent(evento);
             } catch (IOException e) {

@@ -37,7 +37,7 @@ public class TemperatureSensorEvent extends SensorEvent {
     public String toString() {
         return "TemperatureSensorEvent{" +
                 "area=" + super.getArea() +
-                "temperature=" + temperature +
+                ", temperature=" + temperature +
                 '}';
     }
 }

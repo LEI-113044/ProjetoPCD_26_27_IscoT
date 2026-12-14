@@ -23,7 +23,6 @@ public class TemperatureSensor {
             String timestamp = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
             System.out.println("Evento: TemperatureSensorEvent [" + evento.getArea() + "] Valor: "
                     + evento.getTemperature() + " °C - " + timestamp);
-            // TODO fase 5: enviar o evento ao servidor
             try {
                 cliente.sendEvent(evento);
             } catch (IOException e) {
